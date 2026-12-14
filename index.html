@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Space Quest: The Biggest Planet!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: space-quest mission map — starry night navy, sky-blue accent; hand-drawn SVG planets, a planet-order track and alien-planet cards/cyan/pink accents, chunky Bungee type; one question at a time with XP, streaks and stars */
+:root{
+  --bg:#0f1330; --bg2:#161b44; --panel:#1d2354; --panel2:#262d66; --ink:#f3f4ff; --muted:#aab0e0; --line:#343c7d;
+  --lime:#7fd6ff; --pink:#ff4fa3; --cyan:#3be3ff; --sun:#ffcf3a; --violet:#9b7bff;
+  --ok:#4be08a; --no:#ff6b6b;
+  --display:"Bungee", "Arial Black", system-ui, sans-serif; --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#4a1d8a 0%,transparent 60%),radial-gradient(900px 500px at -10% 20%,#14306a 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.inner{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:var(--body);color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;background:rgba(15,19,48,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hud .inner{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.lvl{font-family:var(--display);font-size:.95rem;color:var(--sun);white-space:nowrap}
+.xp{flex:1 1 160px;min-width:120px;height:14px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .4s}
+.xpn{font-weight:900;font-size:.9rem;color:var(--lime);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:900;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
+.icon-btn{background:var(--panel);border:2px solid var(--line);border-radius:10px;width:38px;height:34px;cursor:pointer;font-size:1rem}
+
+header.hero .inner{padding-block:28px 10px}
+.kick{font:900 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3.6rem);line-height:1;margin:6px 0 8px;text-shadow:0 0 18px rgba(184,243,74,.35)}
+h1 span{color:var(--lime)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.1;margin:2px 0 0}
+h3{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0 0 8px;color:var(--cyan)}
+
+/* MAP */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding-block:18px 50px}
+.mcard{position:relative;text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;cursor:pointer;display:grid;gap:6px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--c,var(--lime));box-shadow:0 10px 30px -12px var(--c,var(--lime))}
+.mcard .ic{font-size:2rem;line-height:1}
+.mcard .n{position:absolute;top:12px;right:14px;font-family:var(--display);color:var(--c,var(--lime));font-size:1.4rem;opacity:.85}
+.mcard b{font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.15}
+.mcard .sub{color:var(--muted);font-weight:700;font-size:.92rem}
+.mcard .ref{font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--lime))}
+.stars{letter-spacing:2px;font-size:1.1rem}
+.stars .off{opacity:.25;filter:grayscale(1)}
+.mcard.done{border-color:var(--c,var(--lime))}
+.mcard.boss{--c:var(--pink);background:linear-gradient(160deg,#3a1d54,#22184a)}
+.mcard.bonus{--c:var(--sun)}
+
+/* MISSION VIEW */
+.mtop{display:flex;gap:14px;align-items:center;padding-top:20px;flex-wrap:wrap}
+.btn{font:900 1rem var(--body);padding:11px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.btn.go{background:var(--lime);border-color:var(--lime);color:#14172f}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.ghost{background:transparent}
+.mbar{height:10px;border-radius:999px;background:var(--bg2);border:2px solid var(--line);margin:14px 0;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .35s}
+.intro{background:var(--bg2);border:2px dashed var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;color:var(--muted);font-weight:700}
+.intro b{color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}
+.rule{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--c,var(--cyan));border-radius:14px;padding:10px 14px;font-weight:700}
+.rule b{color:var(--c,var(--cyan));font-family:var(--display);font-weight:400}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:grid;gap:14px;margin-bottom:30px}
+.qmeta{display:flex;justify-content:space-between;font:900 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-size:1.25rem;font-weight:800;line-height:1.55}
+.prompt small{display:block;font-size:.9rem;color:var(--muted);font-weight:700;margin-top:4px}
+.prompt .h{color:var(--muted);font-style:italic;font-weight:700;font-size:1rem}
+.prompt svg{width:76px;height:76px;float:left;margin:0 12px 4px 0;border-radius:14px}
+.gap{display:inline-block;min-width:4.2em;border-bottom:3px dashed var(--sun);text-align:center;color:var(--sun);padding:0 4px}
+.gap.filled{border-bottom-style:solid;color:var(--lime)}
+.red{color:var(--pink);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{font:800 1.05rem var(--body);text-align:left;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.opt.right{background:rgba(75,224,138,.18);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:rgba(255,107,107,.15);border-color:var(--no);color:var(--no)}
+.fb{border-radius:14px;padding:10px 14px;font-weight:800}
+.fb.good{background:rgba(75,224,138,.14);color:var(--ok)}
+.fb.bad{background:rgba(255,107,107,.13);color:#ffb0b0}
+.fb span{display:block;color:var(--ink);font-weight:700;margin-top:3px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.hearts{letter-spacing:2px;font-size:1rem}
+
+/* chat log */
+.log{display:grid;gap:8px;margin-bottom:14px}
+.bubble{max-width:min(560px,88%);padding:10px 14px;border-radius:18px;font-weight:700;background:var(--panel2);justify-self:start;border-bottom-left-radius:4px}
+.bubble.r{justify-self:end;background:#3a2a6e;border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+.bubble .gap{min-width:0;border:0;padding:0}
+.bubble .h{display:none}
+
+/* never slots */
+.tokens{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tok{padding:2px 2px}
+.slot{min-width:30px;height:34px;border-radius:10px;border:2px dashed var(--line);background:transparent;cursor:pointer;font:900 .95rem var(--body);color:var(--muted);padding:0 6px}
+.slot:hover{border-color:var(--sun);color:var(--sun)}
+.slot.right{border:2px solid var(--ok);background:rgba(75,224,138,.18);color:var(--ok)}
+.slot.wrong{border:2px solid var(--no);background:rgba(255,107,107,.15);color:var(--no);text-decoration:line-through}
+
+/* speed */
+.speed{display:grid;gap:14px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 16px;margin-bottom:30px}
+.timer{width:100%;height:12px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun))}
+.big{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.1;min-height:1.2em}
+.big.flash-ok{color:var(--ok)}.big.flash-no{color:var(--no)}
+.fsbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,480px)}
+.fsbtns .btn{font-family:var(--display);font-weight:400;font-size:1.5rem;padding:18px 10px}
+.fsbtns .f{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.fsbtns .s{background:var(--pink);border-color:var(--pink);color:#fff}
+.scoreline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* talk */
+.me{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.me p{margin:0;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:800 .95rem var(--body);padding:7px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.pill.tf[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+.out{background:var(--panel2);border-radius:16px;padding:12px 16px;font-weight:800;display:grid;gap:6px}
+.out p{margin:0}
+.spin{font-family:var(--display);font-size:clamp(1.1rem,4vw,1.6rem);line-height:1.25;text-align:center;padding:18px 12px;border-radius:18px;background:linear-gradient(135deg,#3a2a6e,#1d2f6e);border:2px solid var(--violet);min-height:3.4em;display:grid;place-items:center}
+.ans{color:var(--muted);font-weight:700;text-align:center}
+
+/* result */
+.result{text-align:center;display:grid;gap:12px;justify-items:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px 16px;margin-bottom:30px}
+.result .stars{font-size:2.6rem}
+.xpfloat{position:fixed;z-index:50;font-family:var(--display);color:var(--lime);pointer-events:none;animation:up 1s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+footer{color:var(--muted);font-size:.85rem;padding-bottom:30px}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.xpfloat{animation:none}.mcard,.opt{transition:none}}
+/* extra: sports */
+.tbl{border-collapse:separate;border-spacing:4px;margin:0 auto 14px;font-weight:900}
+.tbl th,.tbl td{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 14px;text-align:center}
+.tbl th{color:var(--cyan);font-family:var(--display);font-weight:400}
+.tbl td.y{color:var(--ok)}.tbl td.n{color:var(--no)}
+.emo{font-size:3.4rem;line-height:1;display:block;text-align:center;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:16px}
+.sp{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font:800 .95rem var(--body)}
+.sp span{font-size:2.2rem;line-height:1}
+.sp:hover{border-color:var(--lime)}
+.op{display:grid;gap:10px}
+.op select{font:800 1rem var(--body);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);max-width:100%}
+.scenebox{border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#fdf3e1}
+.scene{display:block;width:100%;height:auto}
+.scene .hot{fill:transparent;stroke:transparent;stroke-width:5;cursor:pointer}
+.scene .hot:hover,.scene .hot:focus{stroke:#ffcf3a;stroke-dasharray:8 6;outline:none}
+.scene .hot.found{stroke:#ff4fa3;stroke-dasharray:none;fill:rgba(255,79,163,.15)}
+.scene .hot.safe{stroke:#1e8a4c;stroke-dasharray:none;fill:rgba(75,224,138,.15)}
+.rules .learn{grid-column:1/-1}
+.langbtn{font:900 .85rem var(--body);background:var(--panel);border:2px solid var(--line);border-radius:10px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.langbtn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#14172f}
+.esl{display:block;color:#ffd9a0;font-style:italic;font-weight:700;font-size:.92rem;margin-top:4px}
+[data-es]{display:none}body.es-on [data-es]{display:block}
+.es-card{--c:var(--sun);margin-bottom:14px}
+.es-card p{margin:0}
+.learn{background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--c,var(--cyan));border-radius:18px;padding:14px 18px;display:grid;gap:8px;font-weight:700}
+.learn .lt{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--c,var(--cyan))}
+.learn p{margin:0;line-height:1.6}
+.learn .es{background:var(--bg2);border-radius:12px;padding:8px 12px;color:var(--muted);font-style:italic}
+.tl{width:100%;max-width:520px;height:auto;display:block;font-family:var(--body)}
+.gt{border-collapse:separate;border-spacing:0 6px;width:100%}
+.gt th{width:44px;background:var(--c,var(--cyan));color:#14172f;font-size:1.1rem;border-radius:10px 0 0 10px;padding:6px}
+.gt td{background:var(--bg2);border-radius:0 10px 10px 0;padding:8px 12px}
+.gt b{color:var(--c,var(--cyan))}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.quad div{background:var(--bg2);border:3px solid var(--q);border-radius:16px;padding:12px;display:grid;gap:2px;justify-items:center;text-align:center}
+.quad span{font-size:2rem}.quad b{color:var(--q);font-size:1.15rem}.quad small{color:var(--muted);font-weight:700}
+.tline{margin:0;padding-left:26px;display:grid;gap:8px;font-weight:800}
+.tline li{background:rgba(75,224,138,.12);border-left:4px solid var(--ok);border-radius:10px;padding:8px 12px}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk select{font:800 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);flex:1 1 180px;min-width:0}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px}
+.acard{display:grid;gap:2px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 8px;cursor:pointer;color:var(--ink);font:800 .95rem var(--body)}
+.acard:hover{border-color:var(--lime);transform:translateY(-2px)}
+.acard .ae{font-size:2.4rem;line-height:1.1}.acard b{color:var(--lime)}
+.acard .esl{display:none}body.es-on .acard .esl{display:block}
+.bigq{display:grid;justify-items:center;gap:8px;text-align:center;background:var(--bg2);border-radius:18px;padding:18px;margin:10px 0 14px}
+.bigq .ae{font-size:4rem;line-height:1}.bigq b{font-size:clamp(1.3rem,4vw,1.9rem)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 15%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 75% 55%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 85%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 20% 90%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 65% 40%,#fff 50%,transparent 51%);opacity:.6}
+.pl{max-width:100%;height:auto;overflow:visible}
+.qpic{display:flex;justify-content:center;margin-bottom:6px}
+.bigl{display:block;text-align:center;font-family:var(--display);font-size:4.5rem;color:var(--lime);line-height:1.1}
+.track{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg2);border-radius:18px;padding:10px;min-height:96px}
+.track .sun{font-size:3rem}.track .tp{display:grid;justify-items:center;font-weight:800}.track small{color:var(--muted);font-size:.75rem}
+.sizes{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}.sizes div{display:grid;justify-items:center;font-weight:900}.sizes b{color:var(--lime)}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="hud"><div class="inner">
+  <span class="lvl" id="lvl">LV 1 · ROOKIE</span>
+  <div class="xp" aria-hidden="true"><i id="xpbar"></i></div>
+  <span class="xpn" id="xpn">0 XP</span>
+  <span class="chip" title="Streak">🔥 <span id="streak">0</span></span>
+  <span class="chip" title="Stars">⭐ <span id="starsTot">0</span></span>
+  <button class="icon-btn" id="snd" type="button" aria-label="Sound on/off">🔊</button>
+  <button class="langbtn" id="lang" type="button" aria-pressed="false" title="Mostrar también en español">🇲🇽 ES</button>
+</div></div>
+
+<header class="hero"><div class="inner">
+  <div class="kick">Unit 3 · Lessons 1–2 · Vocabulary &amp; Grammar</div>
+  <h1>Space <span>Quest</span> 🚀</h1>
+  <p class="lead">Learn the planets and space words, then say which planet is <b>the biggest</b>, <b>the hottest</b> and <b>the nearest</b> to the sun!</p>
+  <p class="lead esl" data-es>🇲🇽 Aprende los planetas y palabras del espacio, y di cuál es el más grande, el más caliente y el más cercano al sol.</p>
+</div></header>
+
+<main class="inner">
+  <section id="map" class="map" aria-label="Missions"></section>
+  <section id="view" hidden></section>
+  <footer>Based on Unit 3, pages 38–39. Progress is saved in this browser. <button class="btn ghost" id="resetAll" type="button" style="padding:4px 10px;font-size:.8rem">Reset progress</button></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;s.speak(u);}catch(e){}}
+const G=" <span class='gap'>___</span> ";
+
+/* ---------- STATE ---------- */
+const KEY="spaceQuest.v1";let S={xp:0,stars:{},best:0,mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}hud();}
+let streak=0;
+const LV=["ROOKIE","EXPLORER","CHALLENGER","EXPERT","MASTER","LEGEND"];
+function hud(){const l=Math.floor(S.xp/150);$("lvl").textContent="LV "+(l+1)+" · "+LV[Math.min(l,LV.length-1)];$("xpbar").style.width=((S.xp%150)/150*100)+"%";$("xpn").textContent=S.xp+" XP";$("streak").textContent=streak;$("starsTot").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);$("snd").textContent=S.mute?"🔇":"🔊";}
+function addXP(n,anchor){S.xp+=n;save();if(anchor&&!RM){const r=anchor.getBoundingClientRect();const f=el("div","xpfloat","+"+n+" XP");f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+$("snd").onclick=()=>{S.mute=!S.mute;save();};
+$("resetAll").onclick=()=>{if(confirm("Reset all your XP and stars?")){S={xp:0,stars:{},best:0,mute:S.mute};streak=0;save();showMap();}};
+
+/* ---------- SOUND + CONFETTI ---------- */
+let AC=null;
+function beep(ok){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[220,170];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.18);});}catch(e){}}
+function confetti(){if(RM)return;const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#7fd6ff","#ff4fa3","#3be3ff","#ffcf3a","#9b7bff"];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:Math.random()*7+4,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++t<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+const PRAISE=["Awesome!","Great job!","Nailed it!","Boom! 💥","Correct!","You rock!","Perfect!"];
+
+/* ---------- ENGINE ---------- */
+let keyHandler=null;
+document.addEventListener("keydown",e=>{if(keyHandler)keyHandler(e);});
+function fillGaps(card,a){const g=card.querySelectorAll(".prompt .gap");const p=a.split(" … ");g.forEach((x,k)=>{x.textContent=p[k]!==undefined?p[k]:"";x.classList.add("filled");});}
+function openMission(M){keyHandler=null;$("map").hidden=true;const v=$("view");v.hidden=false;
+  CUR=M;const E=S.es&&MES[M.id]||null;
+  v.innerHTML=`<div class="mtop"><button class="btn ghost" id="back" type="button">← Map${S.es?" · Mapa":""}</button><div><div class="kick">${M.boss?"Final battle":M.bonus?"Bonus mission":"Mission "+M.n} · ${M.ref}</div><h2>${M.icon} ${M.title}</h2>${E?`<div class="esl">🇲🇽 ${E.t}</div>`:""}</div></div><div class="mbar"><i id="mprog"></i></div>${M.intro?`<div class="intro">${M.intro}${E&&E.i?`<span class="esl">🇲🇽 ${E.i}</span>`:""}</div>`:""}${M.rules?`<div class="rules">${M.rules}</div>`:""}${E&&E.r?`<div class="learn es-card"><b class="lt">🇲🇽 Explicación en español</b>${E.r}</div>`:""}<div id="log" class="log"></div><div id="stage"></div>`;
+  $("back").onclick=showMap;window.scrollTo({top:0});return $("stage");}
+function runSteps(M,steps,opt){opt=opt||{};const stage=openMission(M);const log=$("log");let i=0,good=0,lives=opt.lives||0;
+  function next(){$("mprog").style.width=(i/steps.length*100)+"%";if(i>=steps.length)return endMission(M,good/steps.length);
+    const s=steps[i];stage.innerHTML="";const card=el("div","qcard pop");stage.appendChild(card);
+    card.innerHTML=`<div class="qmeta"><span>${i+1} / ${steps.length}</span>${opt.lives?`<span class="hearts" aria-label="${lives} lives">${"❤️".repeat(lives)}${"🖤".repeat(opt.lives-lives)}</span>`:`<span>🔥 ${streak}</span>`}</div>`;
+    if(s.custom){s.custom(card,res);return;}
+    card.insertAdjacentHTML("beforeend",`<div class="prompt">${s.q}</div>`);if(S.es)addEs(card,s);
+    const box=el("div","opts");card.appendChild(box);
+    (s.keep?s.o:shuffle(s.o)).forEach(o=>{const b=el("button","opt",o);b.type="button";b.dataset.v=o;b.onclick=()=>{if(card.dataset.done)return;card.dataset.done=1;const ok=s.any||o===s.a;b.classList.add(ok?"right":"wrong");if(!ok){const r=[...box.children].find(x=>x.dataset.v===s.a);if(r)r.classList.add("right");}fillGaps(card,s.a);res(ok,b);};box.appendChild(b);});
+    function res(ok,anchor){if(ok){good++;streak++;addXP(10+(streak>=3?5:0),anchor);beep(true);}else{streak=0;beep(false);card.classList.remove("pop");void card.offsetWidth;card.classList.add("shake");if(opt.lives)lives--;}hud();
+      const meta=card.querySelector(".hearts");if(meta)meta.textContent="❤️".repeat(lives)+"🖤".repeat(opt.lives-lives);
+      card.appendChild(el("div","fb "+(ok?"good":"bad"),(ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(streak>=3?" 🔥 Streak x"+streak+"!":""):"Not quite. "+(s.a&&!s.custom?"Answer: <b>"+s.a+"</b>":""))+(s.why?"<span>"+s.why+"</span>":"")+(S.es&&s.say&&ESW[s.say]?"<span class='esl'>🇲🇽 "+s.say+" = "+ESW[s.say]+"</span>":"")+(S.es&&!ok?"<span class='esl'>🇲🇽 Casi. Revisa la respuesta correcta en verde.</span>":"")));
+      if(opt.log){const p=card.querySelector(".prompt").cloneNode(true);log.appendChild(el("div","bubble "+(s.side||""),p.innerHTML));}
+      if(s.say)speak(s.say);
+      if(opt.lives&&lives<=0){const go=el("button","btn pink","💀 Game over · Try again");go.type="button";go.onclick=()=>runSteps(M,opt.rebuild?opt.rebuild():steps,opt);card.appendChild(go);go.focus({preventScroll:true});return;}
+      const nb=el("button","btn go",i+1<steps.length?"Next →":"Finish 🏁");nb.type="button";nb.onclick=()=>{i++;next();};card.appendChild(nb);nb.focus({preventScroll:true});}}
+  next();}
+function endMission(M,ratio,extra){keyHandler=null;const st=ratio>=.9?3:ratio>=.6?2:1;S.stars[M.id]=Math.max(S.stars[M.id]||0,st);save();if(st>=2)confetti();
+  const p=$("mprog");if(p)p.style.width="100%";const stage=$("stage");const idx=MISSIONS.indexOf(M),nx=MISSIONS[idx+1];
+  stage.innerHTML="";const r=el("div","result pop",`<div class="kick">Mission complete</div><div class="stars">${starHtml(st)}</div><h2>${st===3?"Perfect!":st===2?"Great work!":"Good try!"}</h2>${extra||""}<p style="margin:0;color:var(--muted);font-weight:700">${Math.round(ratio*100)}% · Total: ${S.xp} XP</p>`);
+  const row=el("div","row");row.style.justifyContent="center";const a=el("button","btn","↻ Play again");a.type="button";a.onclick=()=>play(M);const b=el("button","btn ghost","🗺️ Map");b.type="button";b.onclick=showMap;row.append(a,b);
+  if(nx){const c=el("button","btn go","Next: "+nx.title+" →");c.type="button";c.onclick=()=>play(nx);row.append(c);}r.appendChild(row);stage.appendChild(r);}
+const starHtml=n=>[0,1,2].map(k=>k<n?"⭐":"<span class='off'>⭐</span>").join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say);}},true);
+const pick3=(a,pool)=>shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);
+
+
+
+/* ---------- explanation cards ---------- */
+const learn=(title,svg,body,es,c)=>`<div class="learn" style="--c:${c||"var(--cyan)"}"><b class="lt">${title}</b>${svg}${body}<p class="es">💡 ${es}</p></div>`;
+const tbl=rows=>`<table class="gt">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
+/* ---------- original space pictures ---------- */
+const PL={Mercury:["#a7a7a7","#7d7d7d"],Venus:["#f2d08a","#d9a650"],Earth:["#3d8bfd","#2fbf71"],Mars:["#d9572b","#9c3412"],Jupiter:["#e3b07a","#b9783f"],Saturn:["#ecd59a","#c9a55a"],Uranus:["#9be7ef","#5cc3cf"],Neptune:["#4d7ff0","#2a4fb8"]};
+function planetSVG(n,sz){sz=sz||110;const c=PL[n];let extra="";
+  if(n==="Earth")extra=`<path d="M38 40 q10 -10 22 -2 q6 10 -4 16 q-12 2 -18 -14z M64 66 q10 -6 16 4 q-2 12 -14 8z" fill="${c[1]}"/>`;
+  else if(n==="Jupiter")extra=`<path d="M14 40 h72 M10 54 h80 M14 68 h72" stroke="${c[1]}" stroke-width="5" opacity=".8"/><ellipse cx="64" cy="64" rx="9" ry="5" fill="#c1440e"/>`;
+  else if(n==="Mars"||n==="Mercury")extra=`<circle cx="38" cy="40" r="7" fill="${c[1]}"/><circle cx="62" cy="64" r="9" fill="${c[1]}"/><circle cx="64" cy="34" r="4" fill="${c[1]}"/>`;
+  else if(n==="Venus")extra=`<path d="M20 44 q30 -14 60 0 M18 62 q32 12 64 0" stroke="${c[1]}" stroke-width="6" fill="none" opacity=".8"/>`;
+  else if(n==="Uranus"||n==="Neptune")extra=`<path d="M16 46 h68 M14 60 h72" stroke="${c[1]}" stroke-width="4" opacity=".7"/>`;
+  else if(n==="Saturn")extra=`<path d="M16 46 h68 M14 58 h72" stroke="${c[1]}" stroke-width="4" opacity=".7"/>`;
+  const ring=n==="Saturn"?`<ellipse cx="50" cy="52" rx="58" ry="14" fill="none" stroke="#d9c08a" stroke-width="7" transform="rotate(-14 50 52)"/>`:"";
+  return `<svg class="pl" viewBox="-14 -2 128 108" width="${sz}" role="img" aria-label="${n}"><defs><radialGradient id="g${n}" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="${c[0]}" stop-opacity="0"/></radialGradient><clipPath id="c${n}"><circle cx="50" cy="52" r="42"/></clipPath></defs>${ring?ring.replace('fill="none"','fill="none" opacity=".6"'):""}<circle cx="50" cy="52" r="42" fill="${c[0]}"/><g clip-path="url(#c${n})">${extra}</g><circle cx="50" cy="52" r="42" fill="url(#g${n})"/>${ring}</svg>`;}
+const OBJ={stars:`<svg class="pl" viewBox="0 0 120 108" width="110" role="img" aria-label="stars">${[[30,30,12],[80,22,8],[60,64,16],[96,76,9],[22,84,7]].map(([x,y,r])=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3}Z" fill="#ffe27a"/>`).join("")}</svg>`,
+ "the moon":`<svg class="pl" viewBox="-14 -2 128 108" width="110" role="img" aria-label="the moon"><circle cx="50" cy="52" r="42" fill="#e6e6ee"/><circle cx="34" cy="40" r="8" fill="#c9c9d6"/><circle cx="62" cy="68" r="11" fill="#c9c9d6"/><circle cx="66" cy="32" r="5" fill="#c9c9d6"/></svg>`,
+ rocket:`<svg class="pl" viewBox="0 0 120 108" width="110" role="img" aria-label="rocket"><path d="M60 6 q22 22 18 62 h-36 q-4 -40 18 -62z" fill="#f3f4ff"/><circle cx="60" cy="40" r="9" fill="#3be3ff" stroke="#9aa5b8" stroke-width="3"/><path d="M42 54 l-14 22 h16z M78 54 l14 22 h-16z" fill="#ff4f6d"/><path d="M48 68 q12 34 24 0z" fill="#ffcf3a"/><path d="M53 68 q7 22 14 0z" fill="#ff9f43"/></svg>`,
+ planets:`<svg class="pl" viewBox="0 0 120 108" width="110" role="img" aria-label="planets"><circle cx="34" cy="38" r="22" fill="#e3b07a"/><circle cx="84" cy="30" r="12" fill="#d9572b"/><circle cx="78" cy="78" r="18" fill="#4d7ff0"/><circle cx="28" cy="84" r="9" fill="#a7a7a7"/></svg>`};
+const pic=n=>PL[n]?planetSVG(n):OBJ[n];
+const ORDER=["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"];
+const WORDS=["stars","the moon","rocket","planets",...ORDER];
+const ESN={stars:"estrellas","the moon":"la luna",rocket:"cohete",planets:"planetas",Mercury:"Mercurio",Venus:"Venus",Earth:"la Tierra",Mars:"Marte",Jupiter:"Júpiter",Saturn:"Saturno",Uranus:"Urano",Neptune:"Neptuno"};
+const VOC_RULES=`<div class="agrid">${WORDS.map(w=>`<button class="acard" type="button" data-say="${w}">${pic(w)}<b>${w}</b><span class="esl">${ESN[w]}</span></button>`).join("")}</div>`;
+function voSteps(){return shuffle(WORDS).slice(0,10).map(w=>({q:`<div class="qpic">${pic(w)}</div><small style="text-align:center">What is it?</small>`,o:pick3(w,WORDS),a:w,say:w}));}
+
+/* ---------- 2 · PLANET ORDER ---------- */
+function order(M){const st=openMission(M);let pos=0,miss=0;
+  st.innerHTML=`<div class="card"><div class="prompt">☀️ Put the planets in order from the sun!<small>Click the planet nearest to the sun first.</small>${S.es?`<span class="esl">🇲🇽 Ordena los planetas desde el sol. Da clic primero en el más cercano al sol.</span>`:""}</div>
+   <div class="track" id="trk"><span class="sun">☀️</span></div><div class="agrid" id="pool" style="margin-top:12px"></div><p id="ofb" style="font-weight:900;min-height:1.5em"></p><div class="row"><button class="btn go" id="odone" type="button" hidden>Finish ✔</button></div></div>`;
+  shuffle(ORDER).forEach(n=>{const b=el("button","acard",`${planetSVG(n,70)}<b>${n}</b>`);b.type="button";b.onclick=()=>{if(n===ORDER[pos]){pos++;b.disabled=true;b.style.visibility="hidden";$("trk").insertAdjacentHTML("beforeend",`<span class="tp pop">${planetSVG(n,46)}<small>${pos}. ${n}</small></span>`);speak(n);beep(true);if(pos===8){$("ofb").textContent="🎉 Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune!";$("odone").hidden=false;$("odone").focus();}}else{miss++;beep(false);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400);$("ofb").textContent="🤔 Not yet! Which planet comes next?";}};$("pool").appendChild(b);});
+  $("odone").onclick=()=>endMission(M,Math.max(.4,1-miss/8));}
+
+/* ---------- 3 · LETTER GAME (Team Time) ---------- */
+function leSteps(){return shuffle([["V","Venus"],["S","Saturn"],["U","Uranus"],["J","Jupiter"],["E","Earth"],["M","Mercury / Mars"],["N","Neptune"]]).map(([l,p])=>({q:`<span class="bigl">${l}</span><small style="text-align:center">Say a planet that starts with <b>${l}</b>!</small>`,o:p==="Mercury / Mars"?shuffle(["Mars","Venus","Neptune"]):pick3(p,ORDER),a:p==="Mercury / Mars"?"Mars":p,say:p.split(" / ")[0],why:p==="Mercury / Mars"?"Mercury starts with M too!":""}));}
+
+/* ---------- 4 · AT THE SPACE CENTER ---------- */
+const DI_RULES=`<div class="rule"><b>🎧 Activity 1 · Audio 3.04</b> Adam, Liam, Emma, Erin and Mia are at the space center. Listen and read the dialogue in your book.</div>`;
+function diSteps(){return [
+  {q:"Which planet has clouds?",o:["Venus","Jupiter","Mercury"],keep:true,a:"Venus"},
+  {q:"Which is the biggest planet?",o:["Jupiter","Earth","Mars"],keep:true,a:"Jupiter"},
+  {q:"Which is the hottest planet?",o:["Venus","Mercury","Jupiter"],keep:true,a:"Venus"},
+  {q:"Which is the nearest planet to the sun?",o:["Mercury","Venus","Neptune"],keep:true,a:"Mercury"},
+  {q:"Why is Venus hotter than Mercury?",o:["Because it has clouds.","Because it is bigger."],keep:true,a:"Because it has clouds."},
+  {q:"What are the children going to test?",o:["spacesuits","rockets","telescopes"],keep:true,a:"spacesuits"},
+  {q:"What does Mia want to be?",o:["an astronaut and a dancer","a teacher"],keep:true,a:"an astronaut and a dancer",why:"She wants to dance on the moon! 💃🌕"}];}
+
+/* ---------- 5 · SUPERLATIVES ---------- */
+const SU_RULES=learn("Superlatives: the biggest, the hottest…",`<div class="sizes">${["Mercury","Earth","Jupiter"].map((n,i)=>`<div>${planetSVG(n,[50,74,118][i])}<b>${["small","smaller","the biggest!"][i]}</b></div>`).join("")}</div>`,tbl([["＋ est","small → the <b>smallest</b> · cold → the <b>coldest</b> · near → the <b>nearest</b> · tall → the <b>tallest</b>"],["＋ st","nice → the <b>nicest</b> · large → the <b>largest</b> (ends in <b>e</b>)"],["✌️","big → the <b>biggest</b> · hot → the <b>hottest</b> · sad → the <b>saddest</b> (double the last letter)"]])+`<p>🔑 Always use <b>the</b>: Jupiter is <b>the</b> biggest planet.<br>👀 We use the superlative to say which one is <b>number 1</b> in a group. 🥇</p>`,"El superlativo dice cuál es el número 1 de un grupo: the biggest = el más grande. Palabras cortas: + est (o + st si termina en e; si termina en vocal + consonante, se duplica la consonante: big → biggest). ¡Siempre con the!","var(--sun)");
+const SUP=[["small","smallest","smalest","smallst"],["big","biggest","bigest","bigst"],["hot","hottest","hotest","hotst"],["near","nearest","nearrest","nearst"],["cold","coldest","coldst","coldtest"],["nice","nicest","niceest","nicst"],["fast","fastest","fasttest","fastst"],["tall","tallest","talest","tallst"],["large","largest","largeest","largst"],["long","longest","longgest","longst"]];
+function suSteps(){return [
+  {q:"We use the superlative to say which one is…",o:["number 1 in a group","the same"],keep:true,a:"number 1 in a group"},
+  ...shuffle(SUP).slice(0,7).map(s=>({q:"🚀 <b>"+s[0]+"</b> → the …?",o:shuffle([s[1],s[2],s[3]]),a:s[1],say:s[0]+", the "+s[1]})),
+  {q:"Jupiter is"+G+"biggest planet.",o:["the","a"],keep:true,a:"the"}];}
+
+/* ---------- 6 · PLANET FACTS ---------- */
+function pfSteps(){return shuffle([
+  ["Jupiter","Jupiter is the"+G+"planet. <span class='h'>(big)</span>","biggest",["biggest","bigest","big"]],
+  ["Venus","Venus is the"+G+"planet. <span class='h'>(hot)</span>","hottest",["hottest","hotest","hot"]],
+  ["Mercury","Mercury is the"+G+"planet to the sun. <span class='h'>(near)</span>","nearest",["nearest","nearst","near"]],
+  ["Mercury","Mercury is the"+G+"planet. <span class='h'>(small)</span>","smallest",["smallest","smalest","small"]],
+  ["Saturn","Saturn has the"+G+"rings. <span class='h'>(big)</span>","biggest",["biggest","bigest","bigger"]],
+  ["Neptune","Neptune is the planet"+G+"from the sun.","farthest",["farthest","nearest","hottest"]],
+  ["Earth","Earth is our home. It's the"+G+"planet for people! <span class='h'>(nice)</span>","nicest",["nicest","niceest","nice"]]]).map(p=>({q:`<div class="qpic">${planetSVG(p[0],90)}</div>${p[1]}`,o:shuffle(p[3]),a:p[2],say:p[0]}));}
+
+/* ---------- 7 · ALIEN PLANETS (Team Time) ---------- */
+const AL=[["Zorg","#9b7bff",90,-120,9],["Flump","#ff7ac8",40,300,2],["Blip","#7ef2c4",60,15,5],["Quax","#ffcf3a",75,-40,12]];
+const AQ=[["Which is the biggest alien planet?",a=>a[2],1,"biggest"],["Which is the smallest alien planet?",a=>a[2],-1,"smallest"],["Which is the hottest alien planet?",a=>a[3],1,"hottest"],["Which is the coldest alien planet?",a=>a[3],-1,"coldest"],["Which is the nearest planet to the alien sun?",a=>a[4],-1,"nearest"]];
+const ALIEN_RULES=`<div class="rule" style="grid-column:1/-1"><b>👽 Activity 4 · Team Time</b> Look at the alien planets. Talk with your team: “It's the biggest alien planet.” — “Zorg!”</div><div class="agrid" style="grid-column:1/-1">${AL.map(a=>`<div class="acard" style="cursor:default"><svg viewBox="0 0 120 120" width="${a[2]+20}" aria-hidden="true"><circle cx="60" cy="60" r="${a[2]/2+8}" fill="${a[1]}"/><circle cx="${48}" cy="52" r="5" fill="#26103f"/><circle cx="72" cy="52" r="5" fill="#26103f"/><path d="M48 72 q12 10 24 0" stroke="#26103f" stroke-width="3" fill="none"/></svg><b>${a[0]}</b><span>📏 size: ${a[2]}</span><span>🌡️ ${a[3]} °C</span><span>☀️ ${a[4]} million km</span></div>`).join("")}</div>`;
+function alSteps(){return shuffle(AQ).map(q=>{const best=AL.slice().sort((x,y)=>(q[1](y)-q[1](x))*q[2])[0][0];return {q:"👽 "+q[0],o:AL.map(a=>a[0]),keep:true,a:best,say:"It's the "+q[3]+" alien planet. "+best+"!"};});}
+
+/* ---------- BOSS ---------- */
+function bossSteps(){return shuffle([...voSteps().slice(0,4),...leSteps().slice(0,3),...diSteps(),...suSteps(),...pfSteps(),...alSteps().slice(0,3)]).slice(0,15);}
+
+/* ---------- MISSIONS ---------- */
+const MISSIONS=[
+ {id:"vo",n:1,icon:"🪐",title:"Space Words",ref:"Lesson 1 · Activity 1",sub:"stars, moon, rocket, planets…",c:"var(--lime)",rules:VOC_RULES,run:M=>runSteps(M,voSteps())},
+ {id:"or",n:2,icon:"☀️",title:"Planet Parade",ref:"Lesson 1",sub:"Put the planets in order",c:"var(--sun)",run:order},
+ {id:"le",n:3,icon:"🔤",title:"Letter Game",ref:"Lesson 1 · Activity 3",sub:"V, S, U, J, E, M, N",c:"var(--cyan)",run:M=>runSteps(M,leSteps())},
+ {id:"di",n:4,icon:"👩‍🚀",title:"At the Space Center",ref:"Lesson 2 · Activity 1",sub:"Listen and read",c:"var(--pink)",rules:DI_RULES,run:M=>runSteps(M,diSteps())},
+ {id:"su",n:5,icon:"🥇",title:"The Biggest!",ref:"Lesson 2 · Activity 2",sub:"Superlatives: -est",c:"var(--sun)",rules:SU_RULES,run:M=>runSteps(M,suSteps())},
+ {id:"pf",n:6,icon:"🔭",title:"Planet Facts",ref:"Practice",sub:"Jupiter is the biggest…",c:"var(--violet)",run:M=>runSteps(M,pfSteps())},
+ {id:"al",n:7,icon:"👽",title:"Alien Planets",ref:"Lesson 2 · Activity 4",sub:"Team Time",c:"var(--lime)",rules:ALIEN_RULES,run:M=>runSteps(M,alSteps())},
+ {id:"boss",n:8,icon:"🚀",title:"Rocket Race",ref:"Everything",sub:"15 questions · only 3 lives!",boss:true,intro:"Fly your rocket! You have <b>3 lives</b> ❤️❤️❤️. Good luck, astronaut!",run:M=>runSteps(M,bossSteps(),{lives:3,rebuild:bossSteps})}];
+function play(M){M.run(M);}
+function showMap(){CUR=null;keyHandler=null;$("view").hidden=true;$("view").innerHTML="";const m=$("map");m.hidden=false;m.innerHTML="";
+  MISSIONS.forEach(M=>{const st=S.stars[M.id]||0;const E=S.es&&MES[M.id];const b=el("button","mcard"+(st?" done":"")+(M.boss?" boss":""));b.type="button";if(M.c)b.style.setProperty("--c",M.c);
+    b.innerHTML=`<span class="n">${M.n}</span><span class="ic">${M.icon}</span><span class="ref">${M.ref}</span><b>${M.title}</b><span class="sub">${M.sub}</span>${E?`<span class="esl">🇲🇽 ${E.t} · ${E.s}</span>`:""}<span class="stars" aria-label="${st} of 3 stars">${starHtml(st)}</span>`;b.onclick=()=>play(M);m.appendChild(b);});
+  hud();}
+
+/* ---------- SPANISH MODE ---------- */
+let CUR=null;
+const MES={
+ vo:{t:"Palabras del espacio",s:"estrellas, luna, cohete, planetas…"},
+ or:{t:"Desfile de planetas",s:"Ordena los planetas"},
+ le:{t:"Juego de letras",s:"V, S, U, J, E, M, N"},
+ di:{t:"En el centro espacial",s:"Escucha y lee"},
+ su:{t:"¡El más grande!",s:"Superlativos: -est",r:`<p>🥇 El <b>superlativo</b> dice cuál es el <b>número 1</b> de un grupo: <i>Jupiter is the biggest planet</i> = Júpiter es el planeta <b>más grande</b>.</p><p>🔧 Palabras cortas:<br>• + <b>est</b>: small → the smallest (el más pequeño), cold → the coldest (el más frío)<br>• termina en <b>e</b> → + <b>st</b>: nice → the nicest<br>• vocal + consonante al final → <b>se duplica</b>: big → the biggest, hot → the hottest</p><p>🔑 ¡Siempre usa <b>the</b> antes!</p>`},
+ pf:{t:"Datos de los planetas",s:"Júpiter es el más grande…"},
+ al:{t:"Planetas extraterrestres",s:"Trabajo en equipo"},
+ boss:{t:"Carrera de cohetes",s:"15 preguntas · ¡solo 3 vidas!",i:"¡Vuela tu cohete! Tienes 3 vidas. ¡Suerte, astronauta!"}};
+const ESW=Object.assign({},ESN,{"Mercury / Mars":"Mercurio / Marte"});
+const ESQ=[[/^What is it\?$/,"¿Qué es?"],[/^Say a planet that starts with (\w)!$/,"Di un planeta que empiece con $1."]];
+const ESP=[[/^Which planet has clouds/,"¿Qué planeta tiene nubes?"],[/^Which is the biggest planet/,"¿Cuál es el planeta más grande?"],[/^Which is the hottest planet/,"¿Cuál es el planeta más caliente?"],[/^Which is the nearest planet/,"¿Cuál es el planeta más cercano al sol?"],[/^Why is Venus hotter/,"¿Por qué Venus es más caliente que Mercurio?"],[/^What are the children going to test/,"¿Qué van a probar los niños?"],[/^What does Mia want/,"¿Qué quiere ser Mia?"],[/^We use the superlative/,"Usamos el superlativo para decir cuál es…"],[/→ the …\?/,"¿Cómo se forma el superlativo?"],[/biggest alien/,"¿Cuál es el planeta extraterrestre más grande?"],[/smallest alien/,"¿Cuál es el planeta extraterrestre más pequeño?"],[/hottest alien/,"¿Cuál es el planeta extraterrestre más caliente?"],[/coldest alien/,"¿Cuál es el planeta extraterrestre más frío?"],[/nearest planet to the alien sun/,"¿Cuál está más cerca del sol extraterrestre?"]];
+function addEs(card,s){const p=card.querySelector(".prompt");p.querySelectorAll("small").forEach(sm=>{const t=sm.textContent.trim();for(const [re,es] of ESQ){if(re.test(t)){sm.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${t.replace(re,es)}</span>`);break;}}});
+  for(const [re,es] of ESP){if(re.test(s.q)){p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${es}</span>`);break;}}
+  if(/<span class='h'>\(/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Completa con la forma correcta del verbo entre paréntesis.</span>`);
+  if(/class='gap'/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Elige la opción correcta para completar la oración.</span>`);}
+function applyLang(){document.body.classList.toggle("es-on",!!S.es);$("lang").setAttribute("aria-pressed",String(!!S.es));$("lang").textContent=S.es?"🇲🇽 ES ✓":"🇲🇽 ES";}
+$("lang").onclick=()=>{S.es=!S.es;save();applyLang();if(CUR)play(CUR);else showMap();};
+applyLang();
+showMap();
+</script>
+</body>
+</html>
